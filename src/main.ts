@@ -100,25 +100,35 @@ new Sortable(list, {
 });
 
 // ---------- 편집기 ----------
-function setToggle(open: boolean) {
-  toggleBtn.querySelector("i")!.innerHTML = icons[open ? "x" : "plus"];
-  toggleBtn.querySelector("span")!.textContent = open ? "닫기" : "새 항목";
+let returnFocus: HTMLElement | null = null;
+let confirmDelete = false;
+
+function setConfirm(on: boolean) {
+  confirmDelete = on;
+  deleteBtn.textContent = on ? "정말 삭제?" : "삭제";
 }
 
 function openEditor(index: number | null) {
+  returnFocus = document.activeElement as HTMLElement | null;
+  setConfirm(false);
+  $("sheet-title").textContent = index === null ? "새 항목" : "항목 수정";
   editing = index;
-  editor.hidden = false;
+  editor.classList.add("open");
+  $("scrim").classList.add("open");
   keyEl.value = index === null ? "" : items[index].key;
   valueEl.value = index === null ? "" : items[index].value;
   deleteBtn.disabled = index === null;
-  setToggle(true);
   keyEl.focus();
 }
 
 function closeEditor() {
   editing = null;
-  editor.hidden = true;
-  setToggle(false);
+  editor.classList.remove("open");
+  $("scrim").classList.remove("open");
+  setConfirm(false);
+  // 포커스가 닫힌(visibility:hidden) 시트에 남지 않게 원래 자리로 돌려준다
+  if (returnFocus?.isConnected && !returnFocus.hasAttribute("disabled")) returnFocus.focus();
+  returnFocus = null;
 }
 
 async function save() {
@@ -143,6 +153,7 @@ async function save() {
 
 async function remove() {
   if (editing === null) return;
+  if (!confirmDelete) return setConfirm(true); // 한 번 더 눌러야 삭제
   try {
     items = await invoke<Item[]>("delete_item", { index: editing });
     closeEditor();
@@ -153,7 +164,10 @@ async function remove() {
   }
 }
 
-toggleBtn.onclick = () => (editor.hidden ? openEditor(null) : closeEditor());
+toggleBtn.onclick = () => (editor.classList.contains("open") ? closeEditor() : openEditor(null));
+$("scrim").onclick = closeEditor;
+$("sheet-close").onclick = closeEditor;
+deleteBtn.onblur = () => setConfirm(false);
 $("save").onclick = save;
 deleteBtn.onclick = remove;
 // 한글 입력 중 Enter(조합 확정)는 무시한다.
@@ -249,7 +263,7 @@ $("apply").onclick = async () => {
 window.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("page-settings").hidden) showPage("main");
-  else if (!editor.hidden) closeEditor();
+  else if (editor.classList.contains("open")) closeEditor();
 });
 
 // ---------- 창 제어 ----------

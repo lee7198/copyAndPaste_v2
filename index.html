@@ -19,7 +19,12 @@
         <div id="banner" class="banner" role="alert" hidden></div>
         <p id="empty" class="muted center" hidden>자주 쓰는 텍스트를 추가하세요.</p>
         <ul id="list" class="list" aria-label="저장한 텍스트"></ul>
-        <section id="editor" class="card" hidden>
+        <div id="scrim" class="scrim"></div>
+        <section id="editor" class="card sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <div class="sheet-head">
+            <h2 id="sheet-title">새 항목</h2>
+            <button id="sheet-close" class="cap" title="닫기" aria-label="닫기"><i data-icon="x"></i></button>
+          </div>
           <input id="key" placeholder="이름" aria-label="이름" autocomplete="off" spellcheck="false" />
           <textarea id="value" rows="3" placeholder="복사할 내용" aria-label="복사할 내용" spellcheck="false"></textarea>
           <div class="row">
