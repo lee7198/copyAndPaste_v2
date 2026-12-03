@@ -142,7 +142,8 @@ input:focus, textarea:focus { border-color: var(--focus); }
 :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* 상태/오류 */
-.status { min-height: 16px; }
+.status:empty { display: none; }
+.status + .toggle { margin-top: 4px; } /* flex gap 6 + 4 = 하단 패딩 10 */
 .status.ok { color: var(--ok); }
 .status.error { color: var(--err); }
 .banner { padding: 8px; border-radius: 8px; font-size: 11px; background: rgba(228, 87, 66, 0.18); border: 1px solid rgba(228, 87, 66, 0.5); user-select: text; -webkit-user-select: text; }
