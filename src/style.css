@@ -1,0 +1,142 @@
+:root {
+  --font: "Noto Sans KR", "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+  --win-alpha: 1;
+  --panel: 0.8;
+  --danger: #e45742;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg: #111;
+  --muted: rgba(0, 0, 0, 0.55);
+  --win: 240, 240, 243;
+  --ink: 0, 0, 0;
+  --card: rgba(255, 255, 255, var(--panel));
+  --border: rgba(0, 0, 0, 0.08);
+  --focus: rgba(0, 0, 0, 0.3);
+  --control: rgba(0, 0, 0, 0.07);
+  --hover: rgba(0, 0, 0, 0.09);
+  --primary-bg: #111;
+  --primary-fg: #fff;
+  --toggle-bg: #222;
+  --toggle-fg: #fff;
+  --ok: #18783d;
+  --err: #c93a27;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fg: #fff;
+  --muted: rgba(255, 255, 255, 0.6);
+  --win: 18, 18, 20;
+  --ink: 255, 255, 255;
+  --card: rgba(255, 255, 255, calc(var(--panel) * 0.09));
+  --border: rgba(255, 255, 255, 0.14);
+  --focus: rgba(255, 255, 255, 0.4);
+  --control: rgba(255, 255, 255, 0.12);
+  --hover: rgba(255, 255, 255, 0.16);
+  --primary-bg: #fff;
+  --primary-fg: #000;
+  --toggle-bg: #f5f5f5;
+  --toggle-fg: #111;
+  --ok: #69db96;
+  --err: #ff8a78;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font: 12px/1.4 var(--font); color: var(--fg); user-select: none; -webkit-user-select: none; }
+button, input, textarea { font: inherit; color: inherit; }
+svg { width: 1em; height: 1em; display: block; fill: currentColor; }
+i { display: inline-flex; font-size: 16px; }
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(var(--win), var(--win-alpha));
+  border: 1px solid var(--border);
+}
+
+/* 타이틀바 */
+.titlebar { display: flex; align-items: center; height: 40px; padding: 0 6px 0 16px; gap: 2px; flex: none; }
+.title { flex: 1; font-weight: 600; }
+.cap { width: 32px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+/* Windows 기본 창 컨트롤(글리프 약 10px)보다 조금 작게. 설정 버튼 포함. */
+.cap i { font-size: 13px; }
+.cap:hover { background: var(--hover); }
+.cap.close:hover { background: #df301c; color: #fff; }
+
+/* 페이지 */
+.page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 10px; }
+h2 { margin: 0 0 2px 4px; font-size: 16px; font-weight: 600; }
+.muted { color: var(--muted); font-size: 11px; margin: 0; }
+.center { text-align: center; padding: 16px 0; }
+.spacer { flex: 1; }
+
+/* 목록 */
+.list { flex: 1; min-height: 120px; margin: 0; padding: 0; list-style: none; overflow-y: auto; overflow-x: hidden; }
+.list::-webkit-scrollbar { width: 5px; }
+.list::-webkit-scrollbar-thumb { background: rgba(var(--ink), 0.4); border-radius: 3px; }
+.item {
+  display: flex; align-items: center;
+  margin-bottom: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.item:hover { border-color: var(--focus); }
+.item.ghost { opacity: 0.4; }
+.handle { padding: 0 2px 0 6px; align-self: stretch; display: flex; align-items: center; color: var(--muted); cursor: grab; }
+.handle:active { cursor: grabbing; }
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; padding: 8px 4px; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.body .t { font-weight: 600; }
+.body .v { color: var(--muted); font-size: 11px; }
+.body .t, .body .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body .t:empty { display: none; }
+.menu { flex: none; width: 24px; height: 24px; margin-right: 4px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.menu:hover { background: var(--hover); }
+
+/* 카드와 입력 */
+.card { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+legend { padding: 0; font-weight: 600; }
+fieldset.card { min-width: 0; }
+input[type="text"], input:not([type]), textarea {
+  width: 100%; padding: 6px 10px;
+  background: var(--control); border: 1px solid transparent; border-radius: 10px;
+  user-select: text; -webkit-user-select: text; outline: none;
+}
+textarea { resize: none; }
+input:focus, textarea:focus { border-color: var(--focus); }
+::placeholder { color: var(--muted); }
+
+/* 버튼 */
+.row { display: flex; gap: 6px; }
+.row > * { flex: 1; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 6px 8px; border: 1px solid transparent; border-radius: 12px; background: var(--control); font-weight: 600; cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.btn:disabled { color: var(--muted); cursor: default; }
+.btn.primary { background: var(--primary-bg); color: var(--primary-fg); }
+.btn.primary:hover { opacity: 0.85; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.danger:disabled { opacity: 0.4; }
+.btn.toggle { background: var(--toggle-bg); color: var(--toggle-fg); }
+.btn.toggle:hover { opacity: 0.88; }
+:is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* 상태/오류 */
+.status { min-height: 16px; }
+.status.ok { color: var(--ok); }
+.status.error { color: var(--err); }
+.banner { padding: 8px; border-radius: 8px; font-size: 11px; background: rgba(228, 87, 66, 0.18); border: 1px solid rgba(228, 87, 66, 0.5); user-select: text; -webkit-user-select: text; }
+
+/* 설정 */
+.seg { display: flex; gap: 6px; }
+.seg label { flex: 1; position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; }
+.seg span { display: block; padding: 6px 2px; text-align: center; border-radius: 8px; background: var(--control); cursor: pointer; white-space: nowrap; }
+.seg input:checked + span { background: var(--primary-bg); color: var(--primary-fg); }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+.slider { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; align-items: center; }
+.slider input { grid-column: 1 / -1; accent-color: var(--fg); }
+.slider input:disabled { opacity: 0.4; }

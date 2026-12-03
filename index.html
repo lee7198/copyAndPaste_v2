@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Copy &amp; Paste</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="titlebar" data-tauri-drag-region>
+        <span class="title" data-tauri-drag-region>Copy &amp; Paste</span>
+        <button id="btn-settings" class="cap" title="환경 설정" aria-label="환경 설정"><i data-icon="gear-six"></i></button>
+        <button id="btn-min" class="cap" title="최소화" aria-label="최소화"><i data-icon="minus"></i></button>
+        <button id="btn-max" class="cap" title="최대화" aria-label="최대화"><i data-icon="square"></i></button>
+        <button id="btn-close" class="cap close" title="닫기" aria-label="닫기"><i data-icon="x"></i></button>
+      </header>
+
+      <main id="page-main" class="page">
+        <div id="banner" class="banner" role="alert" hidden></div>
+        <p id="empty" class="muted center" hidden>자주 쓰는 텍스트를 추가하세요.</p>
+        <ul id="list" class="list" aria-label="저장한 텍스트"></ul>
+        <section id="editor" class="card" hidden>
+          <input id="key" placeholder="이름" aria-label="이름" autocomplete="off" spellcheck="false" />
+          <textarea id="value" rows="3" placeholder="복사할 내용" aria-label="복사할 내용" spellcheck="false"></textarea>
+          <div class="row">
+            <button id="save" class="btn primary">저장</button>
+            <button id="delete" class="btn danger">삭제</button>
+          </div>
+        </section>
+        <p id="status" class="status muted" role="status"></p>
+        <button id="toggle" class="btn toggle"><i data-icon="plus"></i><span>새 항목</span></button>
+      </main>
+
+      <section id="page-settings" class="page" hidden>
+        <h2>환경 설정</h2>
+        <fieldset class="card">
+          <legend>테마</legend>
+          <div class="seg" data-name="theme">
+            <label><input type="radio" name="theme" value="system" /><span>시스템</span></label>
+            <label><input type="radio" name="theme" value="light" /><span>라이트</span></label>
+            <label><input type="radio" name="theme" value="dark" /><span>다크</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="card">
+          <legend>배경 효과</legend>
+          <div class="seg" data-name="backdrop">
+            <label><input type="radio" name="backdrop" value="off" /><span>끄기</span></label>
+            <label><input type="radio" name="backdrop" value="acrylic" /><span>아크릴</span></label>
+            <label><input type="radio" name="backdrop" value="mica" /><span>마이카</span></label>
+          </div>
+          <label class="slider">창 투명도 <output id="out-opacity"></output>
+            <input id="opacity" type="range" min="20" max="90" />
+          </label>
+          <label class="slider">패널 농도 <output id="out-density"></output>
+            <input id="density" type="range" min="50" max="100" />
+          </label>
+        </fieldset>
+        <p id="hint" class="muted" role="status"></p>
+        <div class="spacer"></div>
+        <button id="open-folder" class="btn"><i data-icon="folder-open"></i><span>프로그램 폴더 열기</span></button>
+        <button id="reset" class="btn">기본값 복원</button>
+        <div class="row">
+          <button id="cancel" class="btn">취소</button>
+          <button id="apply" class="btn primary">저장</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "copy-and-paste",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "@tauri-apps/api": "^2.13.0",
+    "sortablejs": "^1.15.7"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/sortablejs": "^1.15.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
