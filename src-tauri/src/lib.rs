@@ -8,7 +8,7 @@ use std::{
     sync::{Mutex, MutexGuard},
 };
 use store::{Item, Store};
-use tauri::{State, WebviewWindow};
+use tauri::{Manager, State, WebviewWindow, WindowEvent};
 
 struct AppState {
     store: Mutex<Store>,
@@ -153,6 +153,41 @@ fn ready(window: WebviewWindow, state: State<AppState>) -> Applied {
     Applied { appearance: a, backdrop_active }
 }
 
+fn position_path() -> PathBuf {
+    appearance::path().with_file_name("window.json")
+}
+
+/// 종료할 때 창 위치를 저장한다. 최소화·최대화 상태의 좌표는 의미가 없어 건너뛴다.
+fn save_position(window: &tauri::Window) {
+    if window.is_minimized().unwrap_or(true) || window.is_maximized().unwrap_or(true) {
+        return;
+    }
+    if let Ok(p) = window.outer_position() {
+        let json = serde_json::json!({ "x": p.x, "y": p.y }).to_string();
+        let _ = store::atomic_write(&position_path(), json.as_bytes());
+    }
+}
+
+/// 저장된 위치가 지금 연결된 모니터 안일 때만 복원한다 (모니터가 빠졌으면 기본 위치).
+fn restore_position(window: &WebviewWindow) {
+    let Some(v) = std::fs::read_to_string(position_path())
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+    else {
+        return;
+    };
+    let (Some(x), Some(y)) = (v["x"].as_i64(), v["y"].as_i64()) else { return };
+    let (x, y) = (x as i32, y as i32);
+    let visible = window.available_monitors().unwrap_or_default().iter().any(|m| {
+        let (p, s) = (m.position(), m.size());
+        // 제목줄을 잡을 수 있도록 왼쪽 위 근처가 모니터 안에 있어야 한다
+        x + 50 >= p.x && x + 50 < p.x + s.width as i32 && y >= p.y && y + 20 < p.y + s.height as i32
+    });
+    if visible {
+        let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+}
+
 pub fn run() {
     let appearance_path = appearance::path();
     let appearance = appearance::load(&appearance_path);
@@ -161,6 +196,17 @@ pub fn run() {
             store: Mutex::new(Store::load(data_path())),
             appearance: Mutex::new(appearance),
             appearance_path,
+        })
+        .setup(|app| {
+            if let Some(w) = app.get_webview_window("main") {
+                restore_position(&w);
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if matches!(event, WindowEvent::CloseRequested { .. }) {
+                save_position(window);
+            }
         })
         .invoke_handler(tauri::generate_handler![
             get_state,
