@@ -60,6 +60,13 @@
             <input id="density" type="range" min="50" max="100" />
           </label>
         </fieldset>
+        <fieldset class="card">
+          <legend>복사 후 창 고정</legend>
+          <label class="slider"><input id="pin-on" type="checkbox" /> 복사하면 창을 맨 위에 고정</label>
+          <label class="slider">고정 시간 <output id="out-pin"></output>
+            <input id="pin-sec" type="range" min="1" max="30" />
+          </label>
+        </fieldset>
         <p id="hint" class="muted" role="status"></p>
         <div class="spacer"></div>
         <button id="open-folder" class="btn"><i data-icon="folder-open"></i><span>프로그램 폴더 열기</span></button>

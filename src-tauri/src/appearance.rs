@@ -11,6 +11,8 @@ pub struct Appearance {
     pub backdrop: String,
     pub panel_density: i64,
     pub window_opacity: i64,
+    pub pin_enabled: bool,
+    pub pin_seconds: i64,
 }
 
 impl Default for Appearance {
@@ -20,6 +22,8 @@ impl Default for Appearance {
             backdrop: "off".into(),
             panel_density: 80,
             window_opacity: 65,
+            pin_enabled: false,
+            pin_seconds: 5,
         }
     }
 }
@@ -44,6 +48,12 @@ pub fn normalize(v: &Value) -> Appearance {
     }
     if let Some(n) = v.get("window_opacity").and_then(Value::as_i64) {
         a.window_opacity = n.clamp(20, 90);
+    }
+    if let Some(b) = v.get("pin_enabled").and_then(Value::as_bool) {
+        a.pin_enabled = b;
+    }
+    if let Some(n) = v.get("pin_seconds").and_then(Value::as_i64) {
+        a.pin_seconds = n.clamp(1, 30);
     }
     a
 }
@@ -93,6 +103,13 @@ mod tests {
         let a = normalize(&json!({"panel_density": 10, "window_opacity": 999, "backdrop": "acrylic", "theme": "dark"}));
         assert_eq!((a.panel_density, a.window_opacity), (50, 90));
         assert_eq!((a.backdrop.as_str(), a.theme.as_str()), ("acrylic", "dark"));
+    }
+
+    #[test]
+    fn pin_settings_are_validated() {
+        let a = normalize(&json!({"pin_enabled": true, "pin_seconds": 99}));
+        assert_eq!((a.pin_enabled, a.pin_seconds), (true, 30));
+        assert!(!normalize(&json!({"pin_enabled": "yes"})).pin_enabled);
     }
 
     #[test]

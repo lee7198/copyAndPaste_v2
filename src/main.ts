@@ -5,11 +5,11 @@ import { hydrate, icons } from "./icons";
 import "./style.css";
 
 type Item = { key: string; value: string };
-type Appearance = { theme: string; backdrop: string; panel_density: number; window_opacity: number };
+type Appearance = { theme: string; backdrop: string; panel_density: number; window_opacity: number; pin_enabled: boolean; pin_seconds: number };
 type Applied = { appearance: Appearance; backdropActive: boolean };
 type Snapshot = { items: Item[]; error: string | null };
 
-const DEFAULTS: Appearance = { theme: "system", backdrop: "off", panel_density: 80, window_opacity: 65 };
+const DEFAULTS: Appearance = { theme: "system", backdrop: "off", panel_density: 80, window_opacity: 65, pin_enabled: false, pin_seconds: 5 };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const win = getCurrentWindow();
@@ -26,6 +26,15 @@ let editing: number | null = null; // 편집 중인 항목 (null이면 새 항�
 let appearance: Appearance = { ...DEFAULTS };
 let backdropActive = false;
 let statusTimer: number | undefined;
+let pinTimer: number | undefined;
+
+// 복사 후 pin_seconds초 동안 창을 맨 위에 고정한다. 다시 복사하면 시간을 새로 센다.
+function pinTemporarily() {
+  clearTimeout(pinTimer);
+  if (!appearance.pin_enabled) return void win.setAlwaysOnTop(false);
+  win.setAlwaysOnTop(true);
+  pinTimer = window.setTimeout(() => win.setAlwaysOnTop(false), appearance.pin_seconds * 1000);
+}
 
 // ---------- 상태 메시지 ----------
 function say(text: string, kind: "" | "ok" | "error" = "") {
@@ -77,6 +86,7 @@ async function copy(index: number) {
   try {
     await invoke("copy_item", { index });
     say("✓ 복사했습니다", "ok");
+    pinTemporarily();
   } catch (e) {
     say(String(e), "error");
   }
@@ -201,6 +211,8 @@ dark.addEventListener("change", paint);
 const radios = (name: string) => [...document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`)];
 const opacity = $<HTMLInputElement>("opacity");
 const density = $<HTMLInputElement>("density");
+const pinOn = $<HTMLInputElement>("pin-on");
+const pinSec = $<HTMLInputElement>("pin-sec");
 
 function readSettings(): Appearance {
   const pick = (name: string) => radios(name).find((r) => r.checked)?.value ?? "";
@@ -209,12 +221,16 @@ function readSettings(): Appearance {
     backdrop: pick("backdrop"),
     panel_density: Number(density.value),
     window_opacity: Number(opacity.value),
+    pin_enabled: pinOn.checked,
+    pin_seconds: Number(pinSec.value),
   };
 }
 
 function syncSliders() {
   $("out-opacity").textContent = `${opacity.value}%`;
   $("out-density").textContent = `${density.value}%`;
+  $("out-pin").textContent = `${pinSec.value}초`;
+  pinSec.disabled = !pinOn.checked;
   const off = readSettings().backdrop === "off";
   opacity.disabled = off;
   $("hint").textContent = off ? "배경 효과를 켜면 창 투명도를 조절할 수 있습니다." : "";
@@ -225,10 +241,12 @@ function loadSettings(v: Appearance) {
   radios("backdrop").forEach((r) => (r.checked = r.value === v.backdrop));
   opacity.value = String(v.window_opacity);
   density.value = String(v.panel_density);
+  pinOn.checked = v.pin_enabled;
+  pinSec.value = String(v.pin_seconds);
   syncSliders();
 }
 
-[opacity, density, ...radios("backdrop")].forEach((el) => el.addEventListener("input", syncSliders));
+[opacity, density, pinOn, pinSec, ...radios("backdrop")].forEach((el) => el.addEventListener("input", syncSliders));
 
 function showPage(name: "main" | "settings") {
   $("page-main").hidden = name !== "main";
@@ -247,6 +265,7 @@ $("apply").onclick = async () => {
   try {
     const res = await invoke<Applied>("set_appearance", { values: wanted });
     appearance = res.appearance;
+    if (!appearance.pin_enabled) pinTemporarily();
     backdropActive = res.backdropActive;
     paint();
     showPage("main");
