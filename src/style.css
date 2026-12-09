@@ -158,3 +158,5 @@ input:focus, textarea:focus { border-color: var(--focus); }
 .slider { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; align-items: center; }
 .slider input { grid-column: 1 / -1; accent-color: var(--fg); }
 .slider input:disabled { opacity: 0.4; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { accent-color: var(--fg); margin: 0; }
